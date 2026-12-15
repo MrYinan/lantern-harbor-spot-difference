@@ -10,6 +10,39 @@ A complete, original spot-the-difference game that plays offline in a
 desktop browser from static files. No network requests, no external
 assets, no build step for the game itself.
 
+![Lantern Harbor in play](screenshots/1-play.jpg)
+
+## Features
+
+- **Three full chapters, thirty differences** — Lantern Night,
+  Dawn Market, and Festival Dusk, each with its own palette,
+  difficulty, and hint budget (3 / 2 / 1). Later chapters hide
+  smaller, subtler changes.
+- **Honest pictures** — both scenes render from one data-driven
+  SVG scene; the ten declared differences are the only pixels
+  that change, so every guess is fair and verifiable.
+- **Complete game loop** — found counter with pearl progress,
+  timer, score, misses, limited hints, chapter results with
+  star rating and score breakdown, journey total, and restart.
+- **Pause that cannot cheat** — P / Esc hides the pictures and
+  stops the clock; pausing is a rest, not free study time.
+- **Best score remembered** — your best journey score persists
+  on the device and shows on the pause screen.
+- **Sound design** — distinct WebAudio tones for hits, misses,
+  hints, and chapter completion, generated in code with no
+  audio files; on by default, one click to mute.
+- **Full keyboard play** — arrow-key cursor with Shift for
+  speed, Enter / Space to mark, visible focus rings, ARIA
+  labels, and a live region announcing every result.
+- **Responsive and motion-safe** — side-by-side on desktop,
+  stacked on phones, and `prefers-reduced-motion` respected.
+- **Truly offline, one file** — the whole game is a single
+  self-contained `game/index.html` (~40 KiB): no network
+  requests, no external assets, no build step. Open it and play.
+- **Self-checking build** — `node main.ts` verifies the offline
+  promise, all three chapters, every control, and that the
+  screenshots are real JPEGs before writing the entry dossier.
+
 ## How to play
 
 Open `game/index.html` in Chrome. That is the whole install.
