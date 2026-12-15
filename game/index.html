@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111d32">
+<title>Lantern Harbor — Spot the Difference</title>
+<style>
+:root{color-scheme:dark;--bg:#101b2d;--cream:#fff4dc;--gold:#f7cb78;--muted:#a8b7ca;--mint:#98e2cd}
+*{box-sizing:border-box}
+body{margin:0;min-width:300px;background:radial-gradient(ellipse at 50% 0,#293953 0,transparent 62%),var(--bg);color:var(--cream);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.panel:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+button:disabled{opacity:.4;cursor:default}
+.shell{max-width:1600px;margin:auto;padding:28px clamp(14px,3vw,48px) 24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:13px}
+.emblem{width:42px;height:52px;color:var(--gold);flex:none}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font:400 clamp(28px,3.6vw,46px)/1.12 Georgia,serif;letter-spacing:-1.4px;margin:5px 0 0}
+h1 em{color:var(--gold);font-weight:400}
+.header-note{color:var(--muted);font-size:12px;line-height:1.8;text-align:right}
+.journey{display:flex;align-items:center;gap:12px;margin:28px 0 22px}
+.journey-line{height:1px;background:#ffffff14;flex:1}
+.chapter{display:flex;align-items:center;gap:8px;color:#7d8da5;font-size:11px;white-space:nowrap}
+.chapter i{font:normal 12px Georgia,serif;width:26px;height:26px;border:1px solid #ffffff22;border-radius:50%;display:grid;place-items:center}
+.chapter.active{color:var(--gold)}
+.chapter.active i{background:#f7cb7815;border-color:#f7cb7877;box-shadow:0 0 22px #f7cb7810}
+.chapter.done{color:var(--mint)}
+.level-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:17px}
+h2{font:400 clamp(23px,2.8vw,33px) Georgia,serif;margin:0 0 7px}
+.description{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.difficulty{display:flex;gap:5px;align-items:center;color:var(--gold);font-size:10px;letter-spacing:1.8px;text-transform:uppercase;white-space:nowrap;margin-bottom:4px}
+.difficulty i{height:12px;width:4px;background:#ffffff17;border-radius:2px}
+.difficulty i.on{background:var(--gold)}
+.dashboard{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 20px;background:#ffffff04;border:1px solid #ffffff10;border-radius:14px;margin-bottom:16px}
+.findings{display:flex;align-items:center;gap:15px}
+.counter{font:26px Georgia,serif;color:var(--gold);white-space:nowrap}
+.counter small{font:13px system-ui;color:var(--muted)}
+.progress{display:flex;gap:5px}
+.pearl{width:9px;height:9px;border-radius:50%;border:1px solid #72839d65;background:#ffffff03;transition:background .3s,box-shadow .3s,transform .3s}
+.pearl.found{background:var(--gold);border-color:var(--gold);box-shadow:0 0 9px #f7cb7840;transform:scale(1.08)}
+.stats{display:flex;gap:28px}
+.stat{display:grid;gap:3px;min-width:52px}
+.stat span{font-size:9px;text-transform:uppercase;letter-spacing:1.7px;color:var(--muted)}
+.stat b{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.picture{min-width:0}
+.picture-head{display:flex;justify-content:space-between;align-items:center;margin:0 3px 9px;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.picture-head b{color:#d9e0e9;font-weight:500}
+.picture-head span:last-child{letter-spacing:.4px;text-transform:none;color:#8392a8;font-size:10px}
+.panel{position:relative;border-radius:12px;overflow:hidden;border:1px solid #ffffff24;box-shadow:0 18px 45px #0004;cursor:crosshair;touch-action:manipulation;background:#22334d;isolation:isolate}
+.panel>svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.panel:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 4px #fff3d909;pointer-events:none}
+.panel.frozen{cursor:default}
+.mark{fill:none;stroke:#fff1a8;stroke-width:3.5;filter:drop-shadow(0 1px 3px #152139);vector-effect:non-scaling-stroke}
+.mark-back{fill:#ffdf7a0a;stroke:#4c3b2c;stroke-width:6;opacity:.6;vector-effect:non-scaling-stroke}
+.mark-label{font:700 14px system-ui;fill:#213347;text-anchor:middle;dominant-baseline:central}
+.new-mark{animation:mark-in .48s cubic-bezier(.2,.9,.2,1.3);transform-box:fill-box;transform-origin:center}
+.hint-ring{fill:#98e2cd0c;stroke:var(--mint);stroke-width:3;stroke-dasharray:10 8;animation:hint-pulse 1.5s ease-in-out infinite}
+.keyboard-cursor{display:none;fill:#ffffff0b;stroke:white;stroke-width:2;stroke-dasharray:5 5}
+.panel:focus-visible .keyboard-cursor{display:block}
+.effect{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%)}
+.effect.hit{width:65px;height:65px;border:2px solid var(--gold);border-radius:50%;animation:ripple .65s ease-out forwards}
+.effect.miss{color:#ffd2c8;font-size:27px;text-shadow:0 2px 6px #000;animation:float .7s ease-out forwards}
+.effect.points{font-weight:700;font-size:19px;color:var(--gold);text-shadow:0 2px 7px #172137;animation:float .85s ease-out forwards}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px}
+.actions{display:flex;gap:8px}
+.btn{border:1px solid transparent;border-radius:9px;padding:11px 16px;background:var(--gold);color:#273043;font-size:12px;font-weight:650;min-height:42px;transition:background .2s,transform .2s}
+.btn:hover:not(:disabled){background:#ffdc9b;transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.secondary{border-color:#ffffff1b;background:#ffffff05;color:#dbe2ec}
+.btn.secondary:hover:not(:disabled){background:#ffffff10}
+.btn.icon{width:43px;padding:10px;font-size:17px}
+#hint-count{margin-left:7px;border-radius:4px;background:#17243b17;padding:1px 5px}
+.message{color:var(--muted);font-size:12px;line-height:1.6;text-align:right;min-height:20px}
+.message.success{color:var(--mint)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:25px;padding-top:16px;border-top:1px solid #ffffff0c;color:#7f91a9;font-size:10px;line-height:1.7}
+.keys{color:#adbacb}
+kbd{font:10px inherit;border:1px solid #ffffff20;border-radius:3px;padding:1px 4px}
+.modal{position:fixed;inset:0;z-index:10;background:#071322c9;backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;overflow-y:auto}
+.modal[hidden]{display:none}
+.card{position:relative;width:min(100%,480px);padding:36px 32px 28px;border:1px solid #f7cb783b;border-radius:22px;background:radial-gradient(ellipse at 50% 0,#344967 0,transparent 70%),#17253b;box-shadow:0 35px 100px #0008;text-align:center;animation:card-in .45s ease-out}
+.medal{width:78px;height:78px;border:1px solid #f7cb7850;border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;background:#f7cb780c;color:var(--gold);font:38px Georgia,serif;box-shadow:0 0 40px #f7cb7810}
+.card h2{font-size:34px;margin:9px 0 12px}
+.card p{color:#b8c6d7;font-size:13px;line-height:1.8;margin:0}
+.rating{font-size:27px;letter-spacing:8px;color:var(--gold);margin:18px 0}
+.rating .empty{color:#ffffff22}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0;border-top:1px solid #ffffff13;border-bottom:1px solid #ffffff13;padding:19px 0}
+.result-grid div{display:grid;gap:7px}
+.result-grid div+div{border-left:1px solid #ffffff13}
+.result-grid span{font-size:9px;letter-spacing:1.3px;color:var(--muted);text-transform:uppercase}
+.result-grid b{font:24px Georgia,serif;color:var(--cream)}
+.breakdown{display:grid;gap:8px;text-align:left;font-size:12px;color:#afbed0;margin:18px 0 24px}
+.breakdown div{display:flex;justify-content:space-between}
+.breakdown b{color:var(--gold);font-weight:500;font-variant-numeric:tabular-nums}
+.card>.btn{width:100%;font-size:13px}
+.card .result-note{font-size:10px;margin-top:14px;color:#8498b1}
+.shake{animation:shake .28s ease}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes mark-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ripple{from{opacity:1;transform:translate(-50%,-50%) scale(.35)}to{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+@keyframes float{from{opacity:1;transform:translate(-50%,-40%)}to{opacity:0;transform:translate(-50%,-160%)}}
+@keyframes hint-pulse{50%{opacity:.45}}
+@keyframes card-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media(min-width:1700px){.shell{padding-top:40px}}
+@media(max-width:760px){
+.shell{padding-top:20px}
+.header-note{display:none}
+.journey{margin:23px 0 20px;gap:8px}
+.chapter{font-size:10px;gap:6px}
+.chapter i{width:23px;height:23px}
+.dashboard{padding:12px;gap:10px}
+.findings{gap:9px}
+.progress{gap:3px}
+.pearl{width:7px;height:7px}
+.stats{gap:16px}
+.stat{min-width:38px}
+main{gap:12px}
+.picture-head span:last-child{display:none}
+.toolbar{align-items:flex-start;flex-direction:column;gap:12px}
+.message{text-align:left}
+footer{margin-top:18px}
+.keys{display:none}
+}
+@media(max-width:560px){
+h1{font-size:32px}
+.emblem{width:34px;height:44px}
+.eyebrow{font-size:9px;letter-spacing:2.3px}
+.chapter .chapter-name{display:none}
+.chapter.active .chapter-name{display:inline}
+.level-head{align-items:center}
+.description{font-size:11px;max-width:245px}
+.difficulty{font-size:9px;letter-spacing:1px;gap:3px}
+.dashboard{flex-wrap:wrap;row-gap:12px}
+.findings{width:100%;justify-content:space-between}
+.progress{gap:7px}
+.pearl{width:10px;height:10px}
+.stats{width:100%;justify-content:space-between;padding-top:10px;border-top:1px solid #ffffff0d}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat span{font-size:8px;letter-spacing:1px}
+.stat b{font-size:13px}
+main{grid-template-columns:1fr;gap:16px}
+.picture-head{margin-bottom:6px}
+.picture-head span:last-child{display:inline}
+.panel{border-radius:9px}
+.actions{width:100%}
+#hint{flex:1}
+.card{padding:28px 22px 24px}
+.card h2{font-size:29px}
+footer{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand">
+<svg class="emblem" viewBox="0 0 44 56" aria-hidden="true"><path d="M22 2v7M13 10h18M13 46h18M22 48v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13Q2 28 12 44h20q10-16 0-31Z" fill="#f7cb7812" stroke="currentColor" stroke-width="1.5"/><path d="M18 13q-7 15 0 31m8-31q7 15 0 31M7 24h30M7 34h30" fill="none" stroke="currentColor" stroke-opacity=".55"/><circle cx="22" cy="29" r="4" fill="currentColor"/></svg>
+<div><div class="eyebrow">A little world. A closer look.</div><h1>Lantern <em>Harbor</em></h1></div>
+</div>
+<div class="header-note">Follow the light. Find what changed.<br>Three chapters · Thirty hidden differences</div>
+</header>
+<nav class="journey" aria-label="Chapter progress">
+<div class="chapter" id="chapter0"><i>1</i><span class="chapter-name">Lantern Night</span></div><div class="journey-line"></div>
+<div class="chapter" id="chapter1"><i>2</i><span class="chapter-name">Dawn Market</span></div><div class="journey-line"></div>
+<div class="chapter" id="chapter2"><i>3</i><span class="chapter-name">Festival Dusk</span></div>
+</nav>
+<section class="level-head">
+<div><h2 id="level-name">Lantern Night</h2><p class="description" id="description">Find 10 differences. Tap either picture to mark a discovery.</p></div>
+<div class="difficulty" id="difficulty" aria-label="Difficulty: gentle"><i></i><i></i><i></i><span>Gentle</span></div>
+</section>
+<section class="dashboard" aria-label="Game statistics">
+<div class="findings"><div class="counter"><span id="found">0</span> <small>/ 10 found</small></div><div class="progress" id="progress" aria-hidden="true"></div></div>
+<div class="stats">
+<div class="stat"><span>Time</span><b id="time">0:00</b></div>
+<div class="stat"><span>Score</span><b id="score">0</b></div>
+<div class="stat"><span>Misses</span><b id="mistakes">0</b></div>
+</div>
+</section>
+<main>
+<section class="picture"><div class="picture-head"><b>01 / The memory</b><span>Original harbor</span></div><div class="panel" id="p0" tabindex="0" role="group" aria-label="Original picture. Use arrow keys to move the cursor. Enter or Space marks a difference."></div></section>
+<section class="picture"><div class="picture-head"><b>02 / The moment</b><span>Find what changed</span></div><div class="panel" id="p1" tabindex="0" role="group" aria-label="Changed picture. Use arrow keys to move the cursor. Enter or Space marks a difference."></div></section>
+</main>
+<div class="toolbar">
+<div class="actions">
+<button class="btn" id="hint">✧ Hint <span id="hint-count">3</span></button>
+<button class="btn secondary" id="restart" title="Restart this chapter and reset its score">↻ Restart</button>
+<button class="btn secondary icon" id="sound" aria-label="Mute sound" aria-pressed="true" title="Mute sound" style="color:var(--gold)">♫</button>
+</div>
+<div class="message" id="message" role="status" aria-live="polite">Ten little things changed while the lanterns were lit…</div>
+</div>
+<footer><span>Made for curious eyes. Take your time.</span><span class="keys"><kbd>↑ ↓ ← →</kbd> move · <kbd>Enter</kbd> mark · <kbd>Shift</kbd> move faster</span><span>Lantern Harbor · Offline edition</span></footer>
+</div>
+<div class="modal" id="results" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-description" hidden>
+<div class="card">
+<div class="medal" id="medal" aria-hidden="true">✧</div>
+<div class="eyebrow" id="result-eyebrow">Chapter complete</div>
+<h2 id="result-title">The harbor remembers.</h2>
+<p id="result-description"></p>
+<div class="rating" id="rating" aria-label="Three stars"></div>
+<div class="result-grid"><div><span id="result-time-label">Chapter time</span><b id="result-time"></b></div><div><span>Misses</span><b id="result-misses"></b></div><div><span>Hints used</span><b id="result-hints"></b></div></div>
+<div class="breakdown">
+<div><span>Discoveries</span><b id="result-base"></b></div>
+<div><span>Time bonus</span><b id="result-bonus"></b></div>
+<div><span id="result-score-label">Journey score</span><b id="result-score"></b></div>
+</div>
+<button class="btn" id="next">Continue to Dawn Market →</button>
+<p class="result-note" id="result-note">The next chapter has smaller changes and fewer hints.</p>
+</div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LEVELS=[
+{name:'Lantern Night',difficulty:'Gentle',hints:3,sky:['#1d3158','#66577d','#e89c87'],sea:'#244c67',roof:'#955064',wall:'#efd6af',diffs:['moon','lantern','cat','star','sail','window','sign','umbrella','clock','balloon'],intro:'Ten little things changed while the lanterns were lit…'},
+{name:'Dawn Market',difficulty:'Observant',hints:2,sky:['#659bb7','#e7ba94','#f8d6a4'],sea:'#438a9c',roof:'#ad674c',wall:'#f4dfb8',diffs:['moon','cat','sail','window','sign','clock','balloon','kite','flag','cat2'],intro:'Morning brings smaller changes. Look at shapes and details.'},
+{name:'Festival Dusk',difficulty:'Eagle-eyed',hints:1,sky:['#292b58','#805477','#dc967f'],sea:'#344668',roof:'#775372',wall:'#edcba7',diffs:['lantern','star','sail','sign','umbrella','clock','kite','flag','window','cat'],intro:'One last evening. The tiniest details hold the final secrets.'}
+];
+const D={
+moon:{x:690,y:83,rx:42,ry:42,label:'The moon has a different shape'},
+lantern:{x:178,y:306,rx:25,ry:30,label:'The red lantern has changed'},
+cat:{x:521,y:188,rx:44,ry:29,label:'The rooftop cat has changed'},
+star:{x:322,y:87,rx:57,ry:39,label:'The shooting star has changed'},
+sail:{x:667,y:469,rx:40,ry:42,label:'The sail stripe has changed'},
+window:{x:100.5,y:187.5,rx:14,ry:17,label:'A window has changed'},
+sign:{x:402,y:338,rx:46,ry:22,label:'The market sign has changed'},
+umbrella:{x:262,y:410,rx:82,ry:33,label:'The umbrella has changed'},
+clock:{x:468,y:148,rx:27,ry:27,label:'The clock tells a different time'},
+balloon:{x:92,y:118,rx:26,ry:27,label:'The balloon has changed'},
+kite:{x:238,y:112,rx:36,ry:42,label:'The kite has changed'},
+flag:{x:595,y:271,rx:32,ry:21,label:'The harbor flag has changed'},
+cat2:{x:335,y:517,rx:31,ry:22,label:'The cat by the water has changed'}
+};
+let level=0,found=new Set(),score=0,baseScore=0,mistakes=0,hints=3,hintsUsed=0;
+let elapsed=0,startedAt=0,clockId=0,locked=false,sound=true,audioContext=null;
+let cursor=[400,300],hintId=null,hintTimeout=0,newest=null,transitionId=0;
+let records=[];
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const timeNow=()=>elapsed+(startedAt?(performance.now()-startedAt)/1000:0);
+function rng(seed){let s=seed;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function scene(v){
+const L=LEVELS[level],changed=id=>v===1&&L.diffs.includes(id),hard=level===2,mid=level===1;
+const id=n=>n+'-'+v;
+const rand=rng(190+level*81);
+let stars='';
+for(let i=0;i<70;i++){const x=rand()*800,y=rand()*255,r=rand()*1.25+.45;stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff5d8" opacity="${mid?.12:(.25+rand()*.45).toFixed(2)}"/>`}
+let windows='';
+for(let b=0;b<5;b++)for(let j=0;j<3;j++)for(let i=0;i<4;i++){
+const x=62+b*148+i*30,y=176+j*36,target=changed('window')&&b===0&&i===1&&j===0;
+const lit=(b+i+j)%3!==0;
+windows+=`<rect x="${x-2}" y="${y-2}" width="21" height="27" rx="3" fill="#684d50" opacity=".5"/><rect x="${x}" y="${y}" width="17" height="23" rx="2" fill="${target&&!hard?'#34465d':lit?'#ffdc91':'#44546b'}"/><path d="M${x+8.5} ${y}v23${target&&hard?'':`M${x} ${y+11.5}h17`}" stroke="#8f7267" stroke-width="1.6"/>`;
+}
+let lights='';
+for(let i=0;i<=16;i++){const x=20+i*47,y=286+Math.sin(i/16*Math.PI)*26;lights+=`<path d="M${x} ${y-8}v-12" stroke="#283346" stroke-width="2"/><circle cx="${x}" cy="${y}" r="12" fill="${['#ffda8d','#eea6a5','#a9dfd0'][i%3]}" opacity=".11"/><ellipse cx="${x}" cy="${y}" rx="5" ry="7" fill="${['#ffda8d','#eea6a5','#a9dfd0'][i%3]}"/>`}
+const buildings=Array.from({length:5},(_,b)=>{
+const x=42+b*148;
+return `<rect x="${x}" y="164" width="128" height="150" fill="url(#${id('wall')})"/><rect x="${x+108}" y="164" width="20" height="150" fill="#734d59" opacity=".13"/><path d="M${x-12} 168l76-50 76 50Z" fill="${L.roof}"/><path d="M${x-12} 168l76-50 76 50M${x+8} 159h88M${x+23} 149h58M${x+38} 139h30" fill="none" stroke="#f2c49f" stroke-opacity=".25" stroke-width="2"/><rect x="${x-7}" y="166" width="143" height="5" rx="2" fill="#593b50"/><rect x="${x+52}" y="275" width="26" height="39" rx="12" fill="#3a4355"/><circle cx="${x+71}" cy="297" r="1.5" fill="#e8bf86"/>`;
+}).join('');
+const stalls=[70,300,530].map((x,i)=>`<rect x="${x}" y="356" width="190" height="104" fill="#976e50"/><rect x="${x+8}" y="369" width="174" height="62" fill="#283b48"/><path d="M${x-14} 360l109-48 109 48Z" fill="${['#bb6979','#478d8a','#d2a25d'][i]}"/><path d="M${x+95} 312v48m-59-22 15 22m103-22-15 22" stroke="#fff0cd" stroke-width="3" opacity=".3"/><rect x="${x-14}" y="358" width="218" height="9" rx="4" fill="${['#994a65','#326c70','#ad8247'][i]}"/><rect x="${x+18}" y="396" width="154" height="13" rx="2" fill="#c5986a"/><path d="M${x+18} 422h154M${x+18} 443h154" stroke="#644b3f" stroke-opacity=".4" stroke-width="2"/>${[0,1,2,3,4].map(j=>`<circle cx="${x+36+j*32}" cy="385" r="11" fill="${['#edb65d','#df8d83','#95b7c4','#a9c699','#e6bc8b'][j]}"/><path d="M${x+36+j*32} 375l3-5" stroke="#59644b" stroke-width="3"/>`).join('')}`).join('');
+const catVisible=!(changed('cat')&&!hard);
+const cat=catVisible?`<g fill="#28394c"><ellipse cx="522" cy="202" rx="24" ry="12"/><circle cx="544" cy="189" r="11"/><path d="M535 183l3-12 9 9m1 1 7-9 4 12"/><path d="${changed('cat')?'M500 200q-22 9-20-12':'M500 200q-24-4-20-26'}" stroke="#28394c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M540 189h2m7 0h2" stroke="#f2ce84" stroke-width="2"/></g>`:'';
+let moon;
+if(changed('moon'))moon=mid?`<circle cx="690" cy="83" r="33" fill="#fff0c4"/><circle cx="677" cy="74" r="30" fill="${L.sky[0]}"/>`:`<circle cx="690" cy="83" r="34" fill="#fff0c4"/><circle cx="679" cy="75" r="5" fill="#d7ba8b" opacity=".3"/><circle cx="698" cy="94" r="8" fill="#d7ba8b" opacity=".2"/>`;
+else moon=`<circle cx="690" cy="83" r="33" fill="#fff0c4"/><circle cx="704" cy="72" r="30" fill="${L.sky[0]}"/>`;
+const shooting=changed('star')||hard?`<g opacity=".9"><path d="M278 114l86-58" stroke="url(#${id('comet')})" stroke-width="3" stroke-linecap="round"/><path d="M369 49l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#fff3ce"/>${hard&&!changed('star')?'<circle cx="352" cy="69" r="2.5" fill="#fff3ce"/>':''}</g>`:'';
+const kite=changed('kite')||hard?`<path d="M238 72l34 40-34 40-34-40Z" fill="${hard?'#cfa8a4':'#eac37d'}"/><path d="M238 72v80m-34-40h68" stroke="#976279" stroke-width="2"/><path d="M238 152q14 30-4 52" stroke="#f6e5c7" fill="none" stroke-width="1.5"/><path d="M240 173l-8-4v8Z${changed('kite')&&hard?'':'M240 189l9-3v8Z'}" fill="#e9bf81"/>`:`<path d="M218 99q20-14 40 0-20 8-40 0Z" fill="#fff2dc" opacity=".7"/>`;
+const flagColor=changed('flag')&&!hard?(mid?'#dfb760':'#92cfbe'):'#cf8a98';
+const umbrellaColor=changed('umbrella')&&!hard?'#86bdb0':'#d9a4ab';
+const clockX=changed('clock')?(hard?480:452):486,clockY=changed('clock')?(hard?164:160):156;
+return `<svg viewBox="0 0 800 600" role="img" aria-label="${L.name}, ${v?'changed':'original'} harbor">
+<defs>
+<linearGradient id="${id('sky')}" x2="0" y2="1"><stop stop-color="${L.sky[0]}"/><stop offset=".62" stop-color="${L.sky[1]}"/><stop offset="1" stop-color="${L.sky[2]}"/></linearGradient>
+<linearGradient id="${id('water')}" x2="0" y2="1"><stop stop-color="${L.sea}"/><stop offset="1" stop-color="${mid?'#285b77':'#24354f'}"/></linearGradient>
+<linearGradient id="${id('wall')}" x2="1" y2=".6"><stop stop-color="${L.wall}"/><stop offset="1" stop-color="${mid?'#dcb98f':'#c7a48f'}"/></linearGradient>
+<linearGradient id="${id('comet')}"><stop stop-color="#fff3ce" stop-opacity="0"/><stop offset="1" stop-color="#fff3ce"/></linearGradient>
+<radialGradient id="${id('glow')}"><stop stop-color="#ffde9a" stop-opacity=".35"/><stop offset="1" stop-color="#ffde9a" stop-opacity="0"/></radialGradient>
+<linearGradient id="${id('shade')}" x2="0" y2="1"><stop stop-color="#0a1838" stop-opacity=".08"/><stop offset=".6" stop-color="#0a1838" stop-opacity="0"/><stop offset="1" stop-color="#0a1838" stop-opacity=".18"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#${id('sky')})"/>
+${stars}
+<circle cx="690" cy="83" r="80" fill="url(#${id('glow')})"/>${moon}${shooting}
+<path d="M20 130q20-10 42 0m310-23q17-9 34 0m170 12q14-8 28 0" fill="none" stroke="#f8dece" stroke-width="2" opacity=".25"/>
+<circle cx="92" cy="118" r="24" fill="${changed('balloon')?(mid?'#e5ad7a':'#8fcfc1'):'#d78798'}"/>
+<ellipse cx="85" cy="110" rx="5" ry="8" fill="#fff0dd" opacity=".3"/><path d="M88 141h8l-4 5Z" fill="#a76c86"/><path d="M92 146q-8 31 4 54" stroke="#f7e6ce" fill="none" stroke-width="1.6"/>
+${kite}
+<path d="M0 252l150-76 150 70 170-78 170 74 160-60v148H0Z" fill="#3b4564" opacity=".55"/>
+<path d="M0 275l105-60 107 54 104-65 121 76 129-63 128 61 106-45v98H0Z" fill="#37455e" opacity=".5"/>
+${buildings}${windows}
+<circle cx="468" cy="148" r="29" fill="#644d5b"/><circle cx="468" cy="148" r="24" fill="#f4e4c7"/>
+${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${468+Math.sin(a)*19} ${148-Math.cos(a)*19}l${Math.sin(a)*-2} ${Math.cos(a)*2}" stroke="#796454" stroke-width="1.6"/>`}).join('')}
+<path d="M468 148v-17m0 17L${clockX} ${clockY}" fill="none" stroke="#39475a" stroke-width="3.5" stroke-linecap="round"/><circle cx="468" cy="148" r="3" fill="#b88465"/>
+${cat}
+<path d="M0 300q400 56 800 0" stroke="#283346" stroke-width="2.5" fill="none"/>${lights}
+<rect y="444" width="800" height="28" fill="#b78c6a"/><path d="M0 450h800M0 464h800" stroke="#725f51" stroke-width="3"/><path d="M29 444v28m90-28v28m90-28v28m90-28v28m90-28v28m90-28v28m90-28v28m90-28v28m90-28v28" stroke="#765e4e" stroke-opacity=".4" stroke-width="2"/>
+${stalls}
+<circle cx="178" cy="306" r="47" fill="url(#${id('glow')})"/>
+<path d="M178 266v13m0 55v12" stroke="#d6b17e" stroke-width="2"/>
+<ellipse cx="178" cy="306" rx="21" ry="27" fill="${changed('lantern')&&!hard?'#83c9b7':'#d46d76'}"/>
+<path d="M160 290h36m-38 16h40m-38 16h36" stroke="#914c62" stroke-width="2"/>
+${changed('lantern')&&hard?'':'<path d="M173 281q-9 25 0 50m10-50q9 25 0 50" stroke="#f8c292" stroke-width="1.5" opacity=".7"/>'}
+<path d="M166 279h24m-24 54h24" stroke="#6e4853" stroke-width="4"/>
+<rect x="356" y="316" width="92" height="44" rx="7" fill="#f6e4c6" stroke="#8b655d" stroke-width="3"/>
+<rect x="362" y="322" width="80" height="32" rx="4" fill="none" stroke="#cbb28c" stroke-width="1"/>
+<text x="402" y="346" text-anchor="middle" font-size="23" font-weight="bold" fill="#845560" font-family="Georgia,serif">${changed('sign')?(hard?'TEA.':mid?'SEA':'CAKE'):'TEA'}</text>
+<path d="M566 252v78" stroke="#49505b" stroke-width="4"/><circle cx="566" cy="250" r="4" fill="#dfbf83"/>
+<path d="M568 255h56l-14 16 14 17h-56Z" fill="${flagColor}"/>
+${changed('flag')&&hard?'':'<path d="M578 261l4 6 7 1-5 5 1 7-7-3-6 3 1-7-5-5 7-1Z" fill="#f8d79f" opacity=".9"/>'}
+<rect y="472" width="800" height="128" fill="url(#${id('water')})"/>
+${Array.from({length:26},(_,i)=>{const x=(i*137+32)%800,y=482+(i*23)%113,w=20+(i*11)%55;return `<path d="M${x} ${y}q${w/2} -4 ${w} 0" fill="none" stroke="${i%3===0?'#f2c68d':'#bad8db'}" stroke-opacity="${i%3===0?'.18':'.13'}" stroke-width="${i%4===0?3:2}" stroke-linecap="round"/>`}).join('')}
+<path d="M95 480h28m-44 12h62m-25 13h29m225-24h47m-39 12h30m-19 13h23" stroke="#ffd99f" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>
+<path d="M0 576q180-27 355 10l-5 14H0Z" fill="#344453"/>
+<path d="M262 486v-82" stroke="#755c48" stroke-width="5"/>
+<path d="M182 438a84 62 0 0 1 160 0Z" fill="${umbrellaColor}"/>
+<path d="M262 378l-36 60m36-60v60m0-60 36 60" stroke="#fae3cb" stroke-opacity=".65" stroke-width="3"/>
+<path d="M182 438q20 10 40 0 20 10 40 0 20 10 40 0 20 10 40 0" fill="none" stroke="#a76e81" stroke-width="3"/>
+${hard&&!changed('umbrella')?'<circle cx="282" cy="419" r="5" fill="#f7e1c2"/>':''}
+<ellipse cx="634" cy="556" rx="88" ry="7" fill="#15283c" opacity=".25"/>
+<path d="M548 512h168l-26 40H574Z" fill="#9a6570"/><path d="M559 523h146" stroke="#e2b392" stroke-width="3"/><path d="M580 548h104" stroke="#603f57" stroke-width="3"/>
+<path d="M632 512V392" stroke="#765c49" stroke-width="5"/><path d="M638 398v108h78Z" fill="#f9eacb"/>
+<path d="${changed('sail')&&hard?'M638 458h36l32 48h-68Z':'M638 438h29l49 68h-78Z'}" fill="${changed('sail')&&!hard?(mid?'#d2a96a':'#83bcaf'):'#c97d82'}"/>
+<path d="M626 414v92h-60Z" fill="#e8c98e"/><path d="M626 414l-60 92h60m12-108v108h78Z" stroke="#b38d70" stroke-width="1" fill="none"/>
+${changed('cat2')?'':'<g fill="#27394b"><ellipse cx="330" cy="526" rx="23" ry="12"/><circle cx="352" cy="515" r="10"/><path d="M345 507l3-10 7 7m1 2 6-8 4 10"/><path d="M308 525q-15-2-13-16" fill="none" stroke="#27394b" stroke-width="5" stroke-linecap="round"/><path d="M349 515h2m5 0h2" stroke="#e8c786" stroke-width="1.5"/></g>'}
+<rect x="42" y="500" width="62" height="46" rx="2" fill="#a27c59"/><path d="M47 505l52 36m0-36-52 36M42 515h62m-62 17h62" stroke="#6f5849" stroke-width="2"/><rect x="112" y="514" width="52" height="38" rx="2" fill="#bd9266"/><path d="M117 518l42 30m0-30-42 30m13-34v38m16-38v38" stroke="#8b6b50" stroke-width="2"/>
+<rect width="800" height="600" fill="url(#${id('shade')})" pointer-events="none"/>
+<g class="annotations"></g><circle class="keyboard-cursor" cx="${cursor[0]}" cy="${cursor[1]}" r="16" pointer-events="none"/>
+</svg>`;
+}
+function markSVG(key,index){
+const d=D[key],rx=Math.max(17,d.rx*.9),ry=Math.max(18,d.ry*.94);
+return `<g class="${key===newest?'new-mark':''}"><ellipse class="mark-back" cx="${d.x}" cy="${d.y}" rx="${rx}" ry="${ry}"/><ellipse class="mark" cx="${d.x}" cy="${d.y}" rx="${rx}" ry="${ry}"/><circle cx="${d.x+rx*.65}" cy="${d.y-ry*.78}" r="10" fill="#ffe6a0" stroke="#6a5a48" stroke-width="1"/><text class="mark-label" x="${d.x+rx*.65}" y="${d.y-ry*.78}">${index+1}</text></g>`;
+}
+function update(){
+$('found').textContent=found.size;
+$('score').textContent=score.toLocaleString('en-US');
+$('mistakes').textContent=mistakes;
+$('hint-count').textContent=hints;
+$('hint').disabled=hints===0||locked;
+$('restart').disabled=locked;
+$('progress').innerHTML=Array.from({length:10},(_,i)=>`<i class="pearl${i<found.size?' found':''}"></i>`).join('');
+let marks=[...found].map(markSVG).join('');
+if(hintId){const d=D[hintId];marks+=`<ellipse class="hint-ring" cx="${d.x}" cy="${d.y}" rx="${Math.max(d.rx+10,32)}" ry="${Math.max(d.ry+10,32)}"/>`}
+document.querySelectorAll('.annotations').forEach(g=>g.innerHTML=marks);
+}
+function message(text,success=false){$('message').textContent=text;$('message').className='message'+(success?' success':'')}
+function initAudio(){
+if(!sound)return;
+try{if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch(e){}
+}
+function tone(kind){
+if(!sound)return;
+initAudio();
+if(!audioContext||audioContext.state!=='running')return;
+const notes=kind==='win'?[523.25,659.25,783.99,1046.5]:kind==='hit'?[659.25,880]:kind==='hint'?[440,587.33]:[180];
+notes.forEach((freq,i)=>{const t=audioContext.currentTime+i*.09,o=audioContext.createOscillator(),g=audioContext.createGain();o.type=kind==='miss'?'sine':'triangle';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+.28);o.onended=()=>{o.disconnect();g.disconnect()}});
+}
+function effect(panel,x,y,type,text=''){
+const e=document.createElement('span');e.className='effect '+type;e.style.left=(x/8)+'%';e.style.top=(y/6)+'%';e.textContent=text;e.setAttribute('aria-hidden','true');panel.append(e);setTimeout(()=>e.remove(),900);
+}
+function clearHint(){clearTimeout(hintTimeout);hintId=null}
+function localPoint(e,p){
+const r=p.querySelector('svg').getBoundingClientRect();
+return[(e.clientX-r.left)/r.width*800,(e.clientY-r.top)/r.height*600];
+}
+function distance(key,x,y){
+const d=D[key],padding=level===0?10:level===1?8:6;
+return Math.hypot((x-d.x)/(d.rx+padding),(y-d.y)/(d.ry+padding));
+}
+function guess(x,y,panel){
+if(locked||document.hidden)return;
+initAudio();
+const candidates=LEVELS[level].diffs.map(key=>({key,n:distance(key,x,y)})).filter(d=>d.n<=1).sort((a,b)=>a.n-b.n);
+const target=candidates[0];
+if(target&&found.has(target.key)){
+message('Already discovered. There are '+(10-found.size)+' more to find.');
+return;
+}
+if(target){
+found.add(target.key);score+=100;newest=target.key;clearHint();
+message('✓ '+D[target.key].label+'.',true);tone('hit');update();
+[$('p0'),$('p1')].forEach(p=>effect(p,D[target.key].x,D[target.key].y,'hit'));
+effect(panel,x,y,'points','+100');
+newest=null;
+if(found.size===10)complete();
+}else{
+mistakes++;score=Math.max(baseScore,score-25);newest=null;
+message('Look a little closer. A miss costs up to 25 chapter points.');
+tone('miss');effect(panel,x,y,'miss','×');
+panel.classList.remove('shake');void panel.offsetWidth;panel.classList.add('shake');update();
+}
+}
+function pauseClock(){
+if(startedAt){elapsed+=(performance.now()-startedAt)/1000;startedAt=0}
+}
+function resumeClock(){if(!locked&&!document.hidden&&!startedAt)startedAt=performance.now()}
+function tick(){$('time').textContent=fmt(Math.floor(timeNow()))}
+function start(lv,restart=false){
+clearTimeout(transitionId);clearHint();pauseClock();
+if(!restart){
+if(lv===0){records=[];score=0}
+baseScore=score;
+}else score=baseScore;
+level=lv;found=new Set();mistakes=0;hints=LEVELS[lv].hints;hintsUsed=0;elapsed=0;startedAt=0;locked=false;cursor=[400,300];newest=null;
+$('results').hidden=true;
+$('p0').innerHTML=scene(0);$('p1').innerHTML=scene(1);
+[$('p0'),$('p1')].forEach(p=>{p.classList.remove('frozen','shake');p.removeAttribute('aria-disabled')});
+$('level-name').textContent=LEVELS[lv].name;
+$('description').textContent=lv===0?'Find 10 differences. Tap either picture to mark a discovery.':lv===1?'10 smaller changes await. Two hints will light the way.':'10 subtle details. One last hint. Look closely.';
+$('difficulty').innerHTML=[0,1,2].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')+'<span>'+LEVELS[lv].difficulty+'</span>';
+$('difficulty').setAttribute('aria-label','Difficulty: '+LEVELS[lv].difficulty);
+for(let i=0;i<3;i++){$('chapter'+i).className='chapter'+(i===lv?' active':i<lv?' done':'');if(i===lv)$('chapter'+i).setAttribute('aria-current','step');else $('chapter'+i).removeAttribute('aria-current')}
+message(LEVELS[lv].intro);tick();update();resumeClock();
+}
+function complete(){
+locked=true;pauseClock();tick();clearHint();
+const duration=Math.floor(elapsed),bonus=Math.max(0,300-duration),chapterPoints=score-baseScore;
+score+=bonus;
+const rating=mistakes===0&&hintsUsed===0?3:mistakes<=3&&hintsUsed<=1?2:1;
+records[level]={duration,mistakes,hints:hintsUsed,bonus,points:chapterPoints,rating};
+[$('p0'),$('p1')].forEach(p=>{p.classList.add('frozen');p.setAttribute('aria-disabled','true')});
+update();
+message('All ten differences found. A little magic, restored.',true);
+const final=level===2,stats=final?records:[records[level]];
+const total=key=>stats.reduce((sum,r)=>sum+r[key],0);
+$('result-eyebrow').textContent=final?'All three chapters complete':'Chapter '+(level+1)+' of 3 complete';
+$('result-title').textContent=final?'Every light, remembered.':['The harbor remembers.','A brighter kind of morning.'][level];
+$('result-description').textContent=final?'Thirty discoveries, three quiet moments. You brought the whole harbor back into focus.':LEVELS[level].name+' is complete. Every hidden change has found its way home.';
+const stars=final?Math.round(total('rating')/3):rating;
+$('rating').innerHTML=Array.from({length:3},(_,i)=>`<span${i>=stars?' class="empty"':''}>✦</span>`).join('');
+$('rating').setAttribute('aria-label',stars+' out of 3 stars');
+$('result-time-label').textContent=final?'Journey time':'Chapter time';
+$('result-time').textContent=fmt(total('duration'));
+$('result-misses').textContent=total('mistakes');
+$('result-hints').textContent=total('hints');
+$('result-base').textContent=total('points').toLocaleString('en-US');
+$('result-bonus').textContent='+'+total('bonus').toLocaleString('en-US');
+$('result-score').textContent=score.toLocaleString('en-US');
+$('result-score-label').textContent=final?'Final journey score':'Journey score';
+$('next').textContent=final?'Start a new journey ↻':'Continue to '+LEVELS[level+1].name+' →';
+$('result-note').textContent=final?'Three stars per chapter: finish without misses or hints.':level===0?'Next: smaller changes and two hints.':'Next: subtle details and just one hint.';
+transitionId=setTimeout(()=>{tone('win');$('results').hidden=false;$('next').focus()},850);
+}
+[0,1].forEach(i=>{
+const p=$('p'+i);
+p.addEventListener('click',e=>{const[x,y]=localPoint(e,p);guess(x,y,p)});
+p.addEventListener('keydown',e=>{
+if(locked)return;
+const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+if(moves[e.key]){
+e.preventDefault();const step=e.shiftKey?32:10;
+cursor[0]=Math.max(0,Math.min(800,cursor[0]+moves[e.key][0]*step));
+cursor[1]=Math.max(0,Math.min(600,cursor[1]+moves[e.key][1]*step));
+document.querySelectorAll('.keyboard-cursor').forEach(c=>{c.setAttribute('cx',cursor[0]);c.setAttribute('cy',cursor[1])});
+}else if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();guess(cursor[0],cursor[1],p)}
+});
+});
+$('hint').addEventListener('click',()=>{
+if(locked||hints<=0)return;
+const remaining=LEVELS[level].diffs.filter(key=>!found.has(key));
+if(!remaining.length)return;
+clearHint();hints--;hintsUsed++;score=Math.max(baseScore,score-40);
+hintId=remaining[0];newest=null;
+message('Follow the mint-colored ring. Hint costs up to 40 chapter points.');
+tone('hint');update();
+hintTimeout=setTimeout(()=>{hintId=null;update()},6500);
+});
+$('restart').addEventListener('click',()=>{if(!locked){start(level,true);message('A fresh look. This chapter’s score and timer have been reset.')}});
+$('sound').addEventListener('click',()=>{
+sound=!sound;
+$('sound').setAttribute('aria-pressed',String(sound));
+$('sound').setAttribute('aria-label',sound?'Mute sound':'Enable sound');
+$('sound').title=sound?'Mute sound':'Enable sound';
+$('sound').style.color=sound?'var(--gold)':'';
+if(sound)tone('hint');
+});
+$('next').addEventListener('click',()=>{
+start(level===2?0:level+1);
+$('p0').focus({preventScroll:true});
+window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+$('results').addEventListener('keydown',e=>{
+if(e.key==='Tab'){e.preventDefault();$('next').focus()}
+});
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden)pauseClock();else resumeClock();
+tick();
+});
+start(0);
+clockId=setInterval(tick,250);
+</script>
+</body>
+</html>
