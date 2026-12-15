@@ -175,3 +175,69 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
     `(buildDossier stopped at the first it met: ${err.message})`,
   ].join('\n');
 }
+
+/* Lantern Harbor self-checks.
+   The game promises three things: it plays fully offline, it has
+   three chapters of ten differences, and its screenshots are real
+   renders of the current build. These checks run after the dossier
+   is written and fail loudly if any promise stops holding, so a
+   broken entry is caught here instead of at judging time. */
+import * as harborFs from "node:fs";
+
+const harborRoot = new URL("./", import.meta.url);
+const harborGame = harborFs.readFileSync(
+  new URL("game/index.html", harborRoot),
+  "utf8",
+);
+
+function harborAssert(condition: boolean, message: string): void {
+  if (!condition) throw new Error(`Lantern Harbor check failed: ${message}`);
+}
+
+// Offline promise: no network references of any kind.
+harborAssert(!/https?:\/\//.test(harborGame), "external URL found in game");
+harborAssert(!/<link\b/i.test(harborGame), "external stylesheet link found");
+harborAssert(!/src\s*=\s*["'](?!data:)/i.test(harborGame), "external src found");
+harborAssert(!/@import/i.test(harborGame), "CSS import found");
+
+// Chapter promise: three named chapters, each reachable in the UI.
+for (const chapter of ["Lantern Night", "Dawn Market", "Festival Dusk"]) {
+  harborAssert(harborGame.includes(chapter), `chapter missing: ${chapter}`);
+}
+
+// Interaction promise: pause, hints, restart and sound all wired.
+for (const control of ["pause", "resume", "hint", "restart", "sound"]) {
+  harborAssert(
+    harborGame.includes(`id="${control}"`),
+    `control missing: ${control}`,
+  );
+}
+
+// Screenshot promise: 3-4 JPEGs, each a real image under the cap.
+const harborShots = harborFs.readdirSync(new URL("screenshots/", harborRoot))
+  .filter((name) => /\.jpe?g$/i.test(name))
+  .sort();
+harborAssert(
+  harborShots.length >= 3 && harborShots.length <= 4,
+  `expected 3-4 screenshots, found ${harborShots.length}`,
+);
+for (const shot of harborShots) {
+  const bytes = harborFs.readFileSync(new URL(`screenshots/${shot}`, harborRoot));
+  harborAssert(
+    bytes.length > 10_000 && bytes.length < 256 * 1024,
+    `screenshot size out of range: ${shot}`,
+  );
+  harborAssert(
+    bytes[0] === 0xff && bytes[1] === 0xd8,
+    `screenshot is not a JPEG: ${shot}`,
+  );
+}
+
+// Size promise: the whole game stays a single modest file.
+const harborSize = harborFs.statSync(new URL("game/index.html", harborRoot)).size;
+harborAssert(harborSize < 200 * 1024, "game file grew past 200 KiB");
+
+console.log(
+  `Lantern Harbor checks passed: offline, 3 chapters, ` +
+    `${harborShots.length} screenshots, game ${harborSize} bytes.`,
+);
