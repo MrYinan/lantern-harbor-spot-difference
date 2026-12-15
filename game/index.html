@@ -151,6 +151,56 @@ main{grid-template-columns:1fr;gap:16px}
 footer{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Pause overlay and best-score ribbon */
+.pause-veil{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:grid;
+  place-items:center;
+  background:#071322d9;
+  backdrop-filter:blur(14px);
+  padding:20px;
+}
+.pause-veil[hidden]{display:none}
+.pause-card{
+  text-align:center;
+  max-width:360px;
+  padding:34px 30px 28px;
+  border:1px solid #f7cb783b;
+  border-radius:22px;
+  background:radial-gradient(ellipse at 50% 0,#344967 0,transparent 70%),#17253b;
+  box-shadow:0 35px 100px #0008;
+  animation:card-in .4s ease-out;
+}
+.pause-card .pause-mark{
+  font:38px Georgia,serif;
+  color:var(--gold);
+  margin-bottom:10px;
+}
+.pause-card h2{font-size:30px;margin:0 0 10px}
+.pause-card p{
+  color:#b8c6d7;
+  font-size:13px;
+  line-height:1.8;
+  margin:0 0 22px;
+}
+.pause-card .btn{width:100%;font-size:13px}
+.best-ribbon{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:8px;
+  padding:4px 11px;
+  border:1px solid #f7cb7833;
+  border-radius:999px;
+  background:#f7cb780d;
+  color:var(--gold);
+  font-size:11px;
+  letter-spacing:.4px;
+}
+.best-ribbon[hidden]{display:none}
+.best-ribbon b{font-weight:650;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -188,10 +238,20 @@ footer{font-size:9px}
 <button class="btn" id="hint">✧ Hint <span id="hint-count">3</span></button>
 <button class="btn secondary" id="restart" title="Restart this chapter and reset its score">↻ Restart</button>
 <button class="btn secondary icon" id="sound" aria-label="Mute sound" aria-pressed="true" title="Mute sound" style="color:var(--gold)">♫</button>
+<button class="btn secondary icon" id="pause" aria-label="Pause game" title="Pause (P)">❚❚</button>
 </div>
 <div class="message" id="message" role="status" aria-live="polite">Ten little things changed while the lanterns were lit…</div>
 </div>
-<footer><span>Made for curious eyes. Take your time.</span><span class="keys"><kbd>↑ ↓ ← →</kbd> move · <kbd>Enter</kbd> mark · <kbd>Shift</kbd> move faster</span><span>Lantern Harbor · Offline edition</span></footer>
+<footer><span>Made for curious eyes. Take your time.</span><span class="keys"><kbd>↑ ↓ ← →</kbd> move · <kbd>Enter</kbd> mark · <kbd>P</kbd> pause</span><span>Lantern Harbor · Offline edition</span></footer>
+</div>
+<div class="pause-veil" id="pause-veil" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+<div class="pause-card">
+<div class="pause-mark" aria-hidden="true">❚❚</div>
+<h2 id="pause-title">Paused</h2>
+<p>The harbor holds its breath.<br>Your timer is stopped; nothing will change while you are away.</p>
+<button class="btn" id="resume">Resume</button>
+<div class="best-ribbon" id="best-ribbon" hidden>Best chapter score <b id="best-score">0</b></div>
+</div>
 </div>
 <div class="modal" id="results" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-description" hidden>
 <div class="card">
@@ -488,6 +548,57 @@ tick();
 });
 start(0);
 clockId=setInterval(tick,250);
+
+/* Pause veil: freeze the clock and hide the pictures so pausing
+   cannot be used to study the scene with the timer stopped. */
+let paused=false;
+function showBest(){
+  let best=0;
+  try{best=Number(localStorage.getItem('lantern-harbor-best'))||0}catch(e){}
+  const ribbon=$('best-ribbon');
+  if(best>0){
+    $('best-score').textContent=best.toLocaleString('en-US');
+    ribbon.hidden=false;
+  }else{
+    ribbon.hidden=true;
+  }
+}
+function rememberBest(){
+  try{
+    const best=Number(localStorage.getItem('lantern-harbor-best'))||0;
+    if(score>best)localStorage.setItem('lantern-harbor-best',String(score));
+  }catch(e){}
+}
+function setPaused(on){
+  if(locked&&on)return;
+  paused=on;
+  $('pause-veil').hidden=!on;
+  if(on){
+    pauseClock();
+    showBest();
+    $('resume').focus({preventScroll:true});
+  }else{
+    resumeClock();
+    $('p0').focus({preventScroll:true});
+  }
+  tick();
+}
+$('pause').addEventListener('click',()=>setPaused(true));
+$('resume').addEventListener('click',()=>setPaused(false));
+document.addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA')return;
+  if(e.key==='p'||e.key==='P'||e.key==='Escape'){
+    if(!$('results').hidden)return;
+    e.preventDefault();
+    setPaused(!paused);
+  }
+});
+/* Record the journey score whenever a chapter completes. */
+const resultsObserver=new MutationObserver(()=>{
+  if(!$('results').hidden)rememberBest();
+});
+resultsObserver.observe($('results'),{attributes:true,attributeFilter:['hidden']});
 </script>
 </body>
 </html>
