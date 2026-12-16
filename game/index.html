@@ -12,7 +12,20 @@ body{margin:0;min-width:300px;background:radial-gradient(ellipse at 50% 0,#29395
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,.panel:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
 button:disabled{opacity:.4;cursor:default}
-.shell{max-width:1600px;margin:auto;padding:28px clamp(14px,3vw,48px) 24px}
+.shell{max-width:1680px;margin:auto;padding:14px clamp(12px,2.4vw,36px) 16px}
+/* Compact stage: the twin pictures are the game, so chrome above
+   them stays one slim line and the panels take the screen. */
+header .eyebrow{display:none}
+h1{font-size:clamp(22px,2.4vw,32px);margin:0}
+.emblem{width:30px;height:38px}
+.header-note{line-height:1.5}
+.journey{margin:12px 0 10px}
+.level-head{margin-bottom:10px;align-items:center}
+.level-head h2{font-size:clamp(20px,2vw,26px);margin:0;display:inline}
+.level-head .description{display:inline;margin-left:12px}
+.dashboard{padding:10px 18px;margin-bottom:12px}
+.streak{color:var(--mint);font-weight:650}
+.streak.hot{color:var(--gold);text-shadow:0 0 12px #f7cb7866}
 header{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:13px}
 .emblem{width:42px;height:52px;color:var(--gold);flex:none}
@@ -226,6 +239,7 @@ footer{font-size:9px}
 <div class="stats">
 <div class="stat"><span>Time</span><b id="time">0:00</b></div>
 <div class="stat"><span>Score</span><b id="score">0</b></div>
+<div class="stat"><span>Streak</span><b class="streak" id="streak">×0</b></div>
 <div class="stat"><span>Misses</span><b id="mistakes">0</b></div>
 </div>
 </section>
@@ -293,7 +307,7 @@ kite:{x:238,y:112,rx:36,ry:42,label:'The kite has changed'},
 flag:{x:595,y:271,rx:32,ry:21,label:'The harbor flag has changed'},
 cat2:{x:335,y:517,rx:31,ry:22,label:'The cat by the water has changed'}
 };
-let level=0,found=new Set(),score=0,baseScore=0,mistakes=0,hints=3,hintsUsed=0;
+let level=0,found=new Set(),score=0,baseScore=0,mistakes=0,hints=3,hintsUsed=0,streak=0;
 let elapsed=0,startedAt=0,clockId=0,locked=false,sound=true,audioContext=null;
 let cursor=[400,300],hintId=null,hintTimeout=0,newest=null,transitionId=0;
 let records=[];
@@ -394,6 +408,11 @@ return `<g class="${key===newest?'new-mark':''}"><ellipse class="mark-back" cx="
 function update(){
 $('found').textContent=found.size;
 $('score').textContent=score.toLocaleString('en-US');
+const streakEl=$('streak');
+if(streakEl){
+  streakEl.textContent='×'+streak;
+  streakEl.className='streak'+(streak>=3?' hot':'');
+}
 $('mistakes').textContent=mistakes;
 $('hint-count').textContent=hints;
 $('hint').disabled=hints===0||locked;
@@ -437,14 +456,18 @@ message('Already discovered. There are '+(10-found.size)+' more to find.');
 return;
 }
 if(target){
-found.add(target.key);score+=100;newest=target.key;clearHint();
-message('✓ '+D[target.key].label+'.',true);tone('hit');update();
+/* Streak: consecutive finds without a miss earn a growing bonus,
+   so careful play is worth more than frantic clicking. */
+streak+=1;
+const streakBonus=streak>=3?(streak-2)*20:0;
+found.add(target.key);score+=100+streakBonus;newest=target.key;clearHint();
+message('✓ '+D[target.key].label+(streak>=3?' — streak ×'+streak+', +'+streakBonus+' bonus.':'.'),true);tone('hit');update();
 [$('p0'),$('p1')].forEach(p=>effect(p,D[target.key].x,D[target.key].y,'hit'));
 effect(panel,x,y,'points','+100');
 newest=null;
 if(found.size===10)complete();
 }else{
-mistakes++;score=Math.max(baseScore,score-25);newest=null;
+mistakes++;streak=0;score=Math.max(baseScore,score-25);newest=null;
 message('Look a little closer. A miss costs up to 25 chapter points.');
 tone('miss');effect(panel,x,y,'miss','×');
 panel.classList.remove('shake');void panel.offsetWidth;panel.classList.add('shake');update();
@@ -461,7 +484,7 @@ if(!restart){
 if(lv===0){records=[];score=0}
 baseScore=score;
 }else score=baseScore;
-level=lv;found=new Set();mistakes=0;hints=LEVELS[lv].hints;hintsUsed=0;elapsed=0;startedAt=0;locked=false;cursor=[400,300];newest=null;
+level=lv;found=new Set();mistakes=0;streak=0;hints=LEVELS[lv].hints;hintsUsed=0;elapsed=0;startedAt=0;locked=false;cursor=[400,300];newest=null;
 $('results').hidden=true;
 $('p0').innerHTML=scene(0);$('p1').innerHTML=scene(1);
 [$('p0'),$('p1')].forEach(p=>{p.classList.remove('frozen','shake');p.removeAttribute('aria-disabled')});

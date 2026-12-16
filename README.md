@@ -24,6 +24,12 @@ assets, no build step for the game itself.
 - **Complete game loop** — found counter with pearl progress,
   timer, score, misses, limited hints, chapter results with
   star rating and score breakdown, journey total, and restart.
+- **Streak bonuses** — consecutive finds without a miss build a
+  streak; from ×3 each find pays a growing bonus, so careful
+  play beats frantic clicking. The streak lives in the HUD.
+- **Stage-first layout** — the twin pictures take most of the
+  screen; title, chapter, counter, timer, score, streak, and
+  hints share one compact status band above them.
 - **Pause that cannot cheat** — P / Esc hides the pictures and
   stops the clock; pausing is a rest, not free study time.
 - **Best score remembered** — your best journey score persists
