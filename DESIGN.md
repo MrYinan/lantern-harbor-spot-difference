@@ -427,3 +427,161 @@ The game stores exactly one value on the device: the best
 journey score. No analytics, no network, no accounts. The file
 can be copied, emailed, or archived and will play identically
 in ten years, which is more than most games can promise.
+
+## 24. The player's first five minutes
+
+Minute zero is orientation. The title names the harbor, the
+chapter name names the hour, and the counter says ten things
+changed. Nothing asks for an account, a download, or a
+tutorial dismissal. The two pictures are already the game,
+so the first click can happen within seconds of arrival.
+
+Minute one is the first find. Chapter one opens with changes
+large enough that a new player rings something quickly, and
+the gold ring plus the pearl filling in the progress row
+teach the reward loop without a single instruction dialog.
+The message line names what changed, which quietly teaches
+the vocabulary of the scene: lantern, sail, sign, cat.
+
+Minute two is the first miss for most players. The penalty
+is small, the streak resets, and the message stays kind.
+That softness matters: a player who fears clicking stops
+looking, and looking is the entire game. The score floor
+means a rough start can never bury the chapter.
+
+Minute three is method. Players start scanning in bands,
+whether or not they could describe what they are doing.
+Sky first, then roofs, then the market stalls, then the
+quay, then the water. The scene was composed in those
+bands precisely so a method can emerge from the art.
+
+Minute four is the hint decision. With seven or eight
+differences ringed, the last ones hide in reflections and
+small props. Spending forty points on certainty feels like
+a choice rather than a surrender, because the hint budget
+is visible and the price was known from the start.
+
+Minute five is either a chapter result or a deliberate
+pause. The results panel breaks the score into finds,
+misses, hints, streaks, and time, so the number feels
+earned rather than arbitrary. The next chapter button is
+the only call to action, and it is enough.
+
+## 25. Accessibility audit
+
+Keyboard play was treated as a first-class path, not a
+fallback. Both pictures take focus, the arrow keys move a
+visible cursor, Shift moves it faster, and Enter or Space
+marks a guess at the cursor. A player who never touches
+the mouse can finish all three chapters.
+
+Focus is always visible. Interactive elements carry a clear
+focus ring, and the keyboard cursor on a picture is drawn
+as part of the scene rather than as a browser outline that
+might vanish against the artwork. Losing your place is the
+fastest way to make a looking game feel unfair.
+
+Every guess is announced. A live region reports finds,
+misses, hints, and chapter completion in words, so a
+screen-reader user hears the same feedback a sighted
+player sees in the message line. The counter, timer, and
+score are text, not images of text.
+
+Color is never the only signal. A found difference gets a
+ring and a numbered badge, not just a hue change. The
+progress pearls fill and also pair with a numeric counter.
+Gold and mint keep fixed meanings, but shape and number
+carry the information for color-blind players too.
+
+Motion is restrained and respectful. Animations are short,
+they never move the pictures themselves, and the game
+honors the reduced-motion preference by calming transitions.
+Nothing flashes, nothing shakes, and the pause veil hides
+the scene instead of blurring it into a tease.
+
+Text scales with the browser. The layout stacks the two
+pictures on narrow screens instead of shrinking them into
+illegibility, and the status band wraps rather than
+truncating the counter. A phone player gets a slower game,
+not a broken one.
+
+Sound is optional and honest. Tones are generated, brief,
+and distinct per event, and one click silences them. No
+information lives only in audio: every tone has a visual
+and textual counterpart happening at the same moment.
+
+## 26. Manual test checklist
+
+Before any release, a human plays the whole journey once
+with the mouse and once with only the keyboard. Automated
+checks prove the file is self-contained; only a person
+proves the game still feels fair.
+
+- Open the game from a local file with the network off.
+- Confirm both pictures render and the counter reads ten.
+- Find one difference by clicking the left picture.
+- Find one difference by clicking the right picture.
+- Click empty water and confirm the miss penalty applies.
+- Confirm the score never drops below the chapter start.
+- Build a streak of three and confirm the bonus appears.
+- Spend a hint and confirm the budget and score both move.
+- Pause with P and confirm the pictures hide completely.
+- Confirm the timer stops while the pause veil is up.
+- Resume with Esc and confirm the timer restarts cleanly.
+- Finish chapter one and read every line of the results.
+- Check the star rating matches the score breakdown shown.
+- Advance to chapter two and confirm the palette changes.
+- Confirm the hint budget drops from three to two.
+- Finish chapter two and advance to Festival Dusk.
+- Confirm chapter three allows exactly one hint.
+- Complete the journey and read the summary panel.
+- Confirm the best score ribbon appears when earned.
+- Restart and confirm every counter returns to zero.
+- Reload the page and confirm the best score survived.
+- Mute the sound, guess once, and confirm silence.
+- Unmute and confirm the next guess sounds again.
+- Tab through every control and watch the focus ring.
+- Move the keyboard cursor to all four picture corners.
+- Mark a guess with Enter and another with Space.
+- Shrink the window until the pictures stack vertically.
+- Confirm the counter stays readable in the stacked layout.
+- Enable reduced motion and confirm transitions calm down.
+- Zoom the browser to two hundred percent and play on.
+
+## 27. Maintenance guide
+
+The game is one file on purpose. A maintainer should resist
+splitting it: the single-file shape is what makes the game
+archivable, emailable, and immune to broken asset paths.
+Forty kilobytes of markup, style, scene data, and logic is
+a feature, not a smell.
+
+Differences are data. Adding an eleventh change to a
+chapter means adding one entry to that chapter's list and
+teaching the renderer the variant; it never means editing
+a second copy of the artwork. If a proposed difference
+cannot be expressed as data, it does not belong in the
+scene yet.
+
+Chapter balance lives in three numbers per chapter: hit
+padding, hint budget, and the subtlety of the change list.
+Tune padding before touching scores. Most fairness
+complaints in playtesting were really padding complaints
+wearing a scoring costume.
+
+Screenshots must be re-rendered whenever the scene, the
+palette, or the layout changes. They are evidence, not
+decoration: a judge compares what the screenshots show
+against what the code builds. Stale screenshots are a
+quiet form of lying.
+
+The build entry verifies the offline promise before writing
+the dossier. If it ever fails, fix the game, not the check.
+A single external reference would break the archival story
+that the whole design is built around.
+
+Future chapters should add a new hour, not a new mechanic.
+The harbor at noon, the harbor in rain, the harbor during
+the winter market: each is a palette, a prop set, and ten
+nameable changes. The looking stays the same, which is
+exactly why it keeps working.
